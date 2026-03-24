@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>몰트 매매일지</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0a0c10;--bg2:#111318;--bg3:#181c24;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#e8eaf0;--muted:#6b7280;--green:#4ade80;--green2:#22c55e;--red:#f87171;--blue:#60a5fa;--amber:#fbbf24;--purple:#a78bfa;--r:14px;--mono:'JetBrains Mono',monospace;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.6;min-height:100vh;}
+
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:10;padding:24px 0;}
+.logo{padding:0 22px 20px;border-bottom:1px solid var(--border);margin-bottom:14px;}
+.logo-name{font-size:17px;font-weight:700;letter-spacing:-.5px;}
+.logo-tag{display:inline-block;background:var(--green);color:#071407;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;margin-left:5px;vertical-align:2px;}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+.sec-lbl{padding:0 22px 7px;font-size:10px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;font-weight:500;}
+.sess-btn{display:flex;align-items:center;gap:10px;padding:10px 22px;cursor:pointer;color:var(--muted);font-size:13px;border-left:2px solid transparent;transition:all .15s;}
+.sess-btn:hover{color:var(--text);background:rgba(255,255,255,0.03);}
+.sess-btn.on-kr{color:var(--green);border-left-color:var(--green);background:rgba(74,222,128,0.06);font-weight:500;}
+.sess-btn.on-us{color:var(--blue);border-left-color:var(--blue);background:rgba(96,165,250,0.06);font-weight:500;}
+.smeta{font-size:10px;color:var(--muted);margin-top:1px;}
+.nav-sep{margin:12px 22px;border:none;border-top:1px solid var(--border);}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 22px;cursor:pointer;color:var(--muted);font-size:13px;border-left:2px solid transparent;transition:all .15s;user-select:none;}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.03);}
+.nav-item.on{color:var(--text);border-left-color:var(--green);background:rgba(74,222,128,0.05);font-weight:500;}
+.sfoot{margin-top:auto;padding:14px 22px;border-top:1px solid var(--border);}
+.conn{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin-bottom:3px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);animation:pulse 2s infinite;}
+.dot.us{background:var(--blue);box-shadow:0 0 5px var(--blue);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.main{margin-left:230px;padding:28px 32px;}
+.page{display:none;} .page.on{display:block;}
+
+.phdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;}
+.ptitle{font-size:20px;font-weight:700;letter-spacing:-.5px;display:flex;align-items:center;gap:10px;}
+.psub{font-size:12px;color:var(--muted);margin-top:3px;}
+.pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:.3px;}
+.pill-kr{background:rgba(74,222,128,0.12);color:var(--green);}
+.pill-us{background:rgba(96,165,250,0.12);color:var(--blue);}
+.pill-ai{background:rgba(167,139,250,0.12);color:var(--purple);}
+.pill-risk{background:rgba(248,113,113,0.12);color:var(--red);}
+.pill-ana{background:rgba(251,191,36,0.12);color:var(--amber);}
+.acts{display:flex;gap:8px;align-items:center;}
+.btn{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:'Noto Sans KR',sans-serif;transition:all .15s;}
+.btn-g{background:var(--bg3);color:var(--muted);border:1px solid var(--border2);}
+.btn-g:hover{color:var(--text);}
+.btn-green{background:var(--green);color:#071407;}
+.btn-green:hover{background:var(--green2);}
+.btn-blue{background:var(--blue);color:#040f1c;}
+.btn-blue:hover{background:#3b82f6;}
+
+.kgrid{display:grid;gap:14px;margin-bottom:18px;}
+.k3{grid-template-columns:repeat(3,1fr);}
+.k4{grid-template-columns:repeat(4,1fr);}
+.kcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden;transition:border-color .2s;}
+.kcard:hover{border-color:var(--border2);}
+.kcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac,var(--green));opacity:.7;}
+.kcard.cr::before{--ac:var(--red);} .kcard.cb::before{--ac:var(--blue);} .kcard.ca::before{--ac:var(--amber);} .kcard.cp::before{--ac:var(--purple);}
+.klbl{font-size:11px;color:var(--muted);margin-bottom:7px;letter-spacing:.3px;}
+.kval{font-size:23px;font-weight:700;font-family:var(--mono);letter-spacing:-1px;line-height:1;margin-bottom:6px;}
+.kval.up{color:var(--green);} .kval.dn{color:var(--red);} .kval.n{color:var(--text);}
+.ksub{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.badge{padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;font-family:var(--mono);}
+.badge.up{background:rgba(74,222,128,0.12);color:var(--green);}
+.badge.dn{background:rgba(248,113,113,0.12);color:var(--red);}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;transition:border-color .2s;margin-bottom:0;}
+.card:hover{border-color:var(--border2);}
+.card.np{padding:0;overflow:hidden;}
+.chdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.chdr.p{padding:18px 20px 14px;}
+.ctitle{font-size:13px;font-weight:600;}
+.csub{font-size:11px;color:var(--muted);margin-top:2px;}
+.col2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-bottom:14px;}
+.col2e{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.col3g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.col1{margin-bottom:14px;}
+.h200{height:200px;position:relative;}
+.h240{height:240px;position:relative;}
+
+.tabs{display:flex;gap:3px;background:var(--bg3);padding:3px;border-radius:8px;width:fit-content;margin-bottom:16px;border:1px solid var(--border);}
+.tab{padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;color:var(--muted);transition:all .15s;}
+.tab:hover{color:var(--text);}
+.tab.on{background:var(--bg2);color:var(--text);font-weight:500;}
+
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;font-size:10px;color:var(--muted);font-weight:500;padding:0 10px 10px;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border);}
+.tbl td{padding:10px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(255,255,255,0.02);}
+.tk{font-family:var(--mono);font-weight:500;font-size:12px;}
+.tb{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;font-family:var(--mono);}
+.tb.long{background:rgba(74,222,128,0.12);color:var(--green);}
+.tb.short{background:rgba(248,113,113,0.12);color:var(--red);}
+.tb.fut{background:rgba(96,165,250,0.12);color:var(--blue);}
+.tb.opt{background:rgba(167,139,250,0.12);color:var(--purple);}
+.pu{color:var(--green);font-family:var(--mono);font-weight:500;}
+.pd{color:var(--red);font-family:var(--mono);font-weight:500;}
+.mn{font-family:var(--mono);font-size:11px;color:var(--text);}
+
+.gg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.gr{background:var(--bg3);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;}
+.gn{font-size:10px;color:var(--muted);letter-spacing:.5px;font-weight:500;}
+.gv{font-size:17px;font-weight:700;font-family:var(--mono);letter-spacing:-1px;}
+.gd{font-size:10px;color:var(--muted);line-height:1.4;margin-top:1px;}
+.gbw{height:3px;background:rgba(255,255,255,0.07);border-radius:2px;margin-top:3px;}
+.gb{height:3px;border-radius:2px;}
+
+.ai-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:14px;}
+.ai-top{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ai-badge{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--purple);background:rgba(167,139,250,0.1);padding:3px 9px;border-radius:5px;}
+.ai-body{padding:16px 20px;}
+.ai-date{font-size:10px;color:var(--muted);margin-bottom:10px;font-family:var(--mono);}
+.ai-text{font-size:13px;line-height:1.85;font-weight:300;}
+.ai-text strong{font-weight:600;color:var(--green);}
+.ai-ins{margin-top:12px;padding:12px 14px;background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.14);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.7;}
+.ai-ins-t{font-size:10px;font-weight:600;color:var(--purple);margin-bottom:4px;letter-spacing:.4px;}
+
+.rmeter{background:var(--bg3);border-radius:10px;padding:12px 14px;margin-bottom:10px;}
+.rtrack{height:8px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden;margin:6px 0;}
+.rfill{height:100%;border-radius:4px;}
+.rlbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+
+.leg-row{display:flex;gap:14px;align-items:center;}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.ldot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+
+/* session sub-views */
+.sv{display:none;} .sv.on{display:block;}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-name">몰트 <span class="logo-tag">AI</span></div>
+    <div class="logo-sub">매매일지 대시보드</div>
+  </div>
+  <div class="sec-lbl">세션</div>
+  <div class="sess-btn on-kr" id="sb-kr" onclick="setSession('kr')">
+    <span style="font-size:15px">🇰🇷</span>
+    <div><div>한국 시장</div><div class="smeta">주식 · 옵션 · 09:00–15:30</div></div>
+  </div>
+  <div class="sess-btn" id="sb-us" onclick="setSession('us')">
+    <span style="font-size:15px">🇺🇸</span>
+    <div><div>미국 시장</div><div class="smeta">주식 · 옵션 · 선물 · 야간</div></div>
+  </div>
+  <hr class="nav-sep">
+  <div class="sec-lbl">메뉴</div>
+  <div class="nav-item on"  id="ni-dashboard" onclick="goPage('dashboard',this)"><span>◈</span> 대시보드</div>
+  <div class="nav-item"     id="ni-trades"    onclick="goPage('trades',this)"><span>◫</span> 매매 내역</div>
+  <div class="nav-item"     id="ni-aijournal" onclick="goPage('aijournal',this)"><span>✦</span> AI 일지</div>
+  <div class="nav-item"     id="ni-analysis"  onclick="goPage('analysis',this)"><span>◎</span> 종목 분석</div>
+  <div class="nav-item"     id="ni-risk"      onclick="goPage('risk',this)"><span>◉</span> 리스크 관리</div>
+  <div style="padding:14px 20px;border-top:1px solid var(--border);">
+    <div style="font-size:10px;color:var(--muted);letter-spacing:.7px;text-transform:uppercase;margin-bottom:10px;font-weight:500">데이터 가져오기</div>
+
+    <label style="display:block;border:1px dashed rgba(74,222,128,0.3);border-radius:8px;padding:9px 10px;text-align:center;cursor:pointer;font-size:11px;color:var(--muted);transition:all .2s;margin-bottom:7px;background:rgba(74,222,128,0.03)" id="lbl-kr"
+      onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'"
+      onmouseout="this.style.borderColor='rgba(74,222,128,0.3)';this.style.color='var(--muted)'">
+      🇰🇷 키움증권 CSV
+      <input type="file" accept=".csv,.xls,.xlsx" style="display:none" onchange="loadCSV(event,'kr')">
+    </label>
+
+    <label style="display:block;border:1px dashed rgba(96,165,250,0.3);border-radius:8px;padding:9px 10px;text-align:center;cursor:pointer;font-size:11px;color:var(--muted);transition:all .2s;margin-bottom:7px;background:rgba(96,165,250,0.03)" id="lbl-us"
+      onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue)'"
+      onmouseout="this.style.borderColor='rgba(96,165,250,0.3)';this.style.color='var(--muted)'">
+      🇺🇸 나무증권 CSV
+      <input type="file" accept=".csv,.xls,.xlsx" style="display:none" onchange="loadCSV(event,'us')">
+    </label>
+
+    <button onclick="openGDrivePicker()" style="width:100%;border:1px dashed rgba(66,133,244,0.35);border-radius:8px;padding:9px 10px;text-align:center;cursor:pointer;font-size:11px;color:var(--muted);background:rgba(66,133,244,0.03);font-family:'Noto Sans KR',sans-serif;transition:all .2s;margin-bottom:8px"
+      onmouseover="this.style.borderColor='#4285f4';this.style.color='#4285f4'"
+      onmouseout="this.style.borderColor='rgba(66,133,244,0.35)';this.style.color='var(--muted)'">
+      ☁ Google Drive 연동
+    </button>
+
+    <div id="csv-status" style="font-size:10px;color:var(--muted);text-align:center;min-height:14px;"></div>
+  </div>
+
+  <div class="sfoot">
+    <div class="conn"><div class="dot" id="dot-kr"></div><span id="conn-kr-txt">키움증권 대기중</span></div>
+    <div class="conn"><div class="dot us" id="dot-us"></div><span id="conn-us-txt">나무증권 대기중</span></div>
+    <div style="font-size:10px;color:var(--muted);opacity:.5;margin-top:3px" id="sync-time">데이터 미로드</div>
+  </div>
+</nav>
+
+<main class="main">
+
+<div id="page-dashboard" class="page on">
+
+  <div id="dash-kr" class="sv on">
+    <div class="phdr">
+      <div><div class="ptitle">한국 시장 <span class="pill pill-kr">KR</span></div><div class="psub">2025.03.23 (월) · 09:00–15:30 KST · 장 마감</div></div>
+      <div class="acts"><button class="btn btn-g">📥 동기화</button><button class="btn btn-green" onclick="genJournal('kr',event)">✦ AI 일지 작성</button></div>
+    </div>
+    <div class="kgrid k3">
+      <div class="kcard"><div class="klbl">오늘 실현손익 (KRW)</div><div class="kval up">+842,300</div><div class="ksub"><span class="badge up">+2.34%</span>전일 대비</div></div>
+      <div class="kcard cr"><div class="klbl">승률</div><div class="kval n">68.4%</div><div class="ksub"><span class="badge up">+3.2%p</span>이번달 평균</div></div>
+      <div class="kcard cb"><div class="klbl">매매 횟수</div><div class="kval n">13</div><div class="ksub" style="color:var(--muted)">익절 9 / 손절 4</div></div>
+    </div>
+    <div class="tabs" id="t-krd"><div class="tab on" onclick="stab(this,'t-krd')">주식</div><div class="tab" onclick="stab(this,'t-krd')">옵션</div></div>
+    <div class="col2">
+      <div class="card"><div class="chdr"><div><div class="ctitle">종목별 진입가 · 청산가</div><div class="csub">진입가 100 기준 정규화</div></div><div class="leg-row"><div class="leg"><div class="ldot" style="background:#60a5fa"></div>진입</div><div class="leg"><div class="ldot" style="background:#4ade80"></div>익절</div><div class="leg"><div class="ldot" style="background:#f87171"></div>손절</div></div></div><div class="h200"><canvas id="kr-ee"></canvas></div></div>
+      <div class="card"><div class="chdr"><div><div class="ctitle">종목별 손익</div><div class="csub">오늘 체결</div></div></div><div class="h200"><canvas id="kr-pnl"></canvas></div></div>
+    </div>
+    <div class="col2">
+      <div class="card np">
+        <div class="chdr p"><div><div class="ctitle">오늘 매매 내역</div><div class="csub">13건 체결</div></div><button class="btn btn-g" style="font-size:11px;padding:5px 10px" onclick="goPage('trades',document.getElementById('ni-trades'))">전체 보기</button></div>
+        <table class="tbl"><thead><tr><th>종목</th><th>구분</th><th>진입가</th><th>청산가</th><th>손익</th></tr></thead><tbody>
+          <tr><td><div class="tk">삼성전자</div><div style="font-size:10px;color:var(--muted)">09:15→10:02</div></td><td><span class="tb long">매수</span></td><td class="mn">72,400</td><td class="mn">73,100</td><td class="pu">+280,000</td></tr>
+          <tr><td><div class="tk">SK하이닉스</div><div style="font-size:10px;color:var(--muted)">11:40→12:10</div></td><td><span class="tb long">매수</span></td><td class="mn">182,000</td><td class="mn">180,500</td><td class="pd">-150,000</td></tr>
+          <tr><td><div class="tk">NAVER</div><div style="font-size:10px;color:var(--muted)">13:05→13:48</div></td><td><span class="tb long">매수</span></td><td class="mn">188,500</td><td class="mn">190,000</td><td class="pu">+225,000</td></tr>
+          <tr><td><div class="tk">카카오</div><div style="font-size:10px;color:var(--muted)">14:10→14:55</div></td><td><span class="tb short">매도</span></td><td class="mn">39,200</td><td class="mn">38,700</td><td class="pu">+125,000</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card"><div class="chdr"><div><div class="ctitle">KOSPI200 옵션 Greeks</div><div class="csub">현재 보유 포지션</div></div><span class="tb opt">PUT 380</span></div>
+        <div class="gg">
+          <div class="gr"><div class="gn">DELTA (δ)</div><div class="gv" style="color:var(--red)">-0.42</div><div class="gbw"><div class="gb" style="width:42%;background:var(--red)"></div></div><div class="gd">기초자산 1p↑ → -0.42p</div></div>
+          <div class="gr"><div class="gn">GAMMA (γ)</div><div class="gv" style="color:var(--amber)">0.018</div><div class="gbw"><div class="gb" style="width:18%;background:var(--amber)"></div></div><div class="gd">델타 변화 속도</div></div>
+          <div class="gr"><div class="gn">THETA (θ)</div><div class="gv" style="color:var(--purple)">-12.4</div><div class="gbw"><div class="gb" style="width:62%;background:var(--purple)"></div></div><div class="gd">하루 시간가치 -12.4원</div></div>
+          <div class="gr"><div class="gn">VEGA (ν)</div><div class="gv" style="color:var(--blue)">28.6</div><div class="gbw"><div class="gb" style="width:57%;background:var(--blue)"></div></div><div class="gd">IV 1%↑ → +28.6원</div></div>
+          <div class="gr" style="grid-column:span 2"><div class="gn">IMPLIED VOLATILITY</div><div class="gv" style="color:var(--text)">18.3%</div><div class="gbw"><div class="gb" style="width:36%;background:var(--green)"></div></div><div class="gd">역사적 변동성 대비 낮음 · 옵션 매도 불리</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dash-us" class="sv">
+    <div class="phdr">
+      <div><div class="ptitle">미국 시장 <span class="pill pill-us">US</span></div><div class="psub">2025.03.22 (금) · 22:30–05:00 KST · 야간 마감</div></div>
+      <div class="acts"><button class="btn btn-g">📥 동기화</button><button class="btn btn-blue" onclick="genJournal('us',event)">✦ AI 일지 작성</button></div>
+    </div>
+    <div class="kgrid k3">
+      <div class="kcard cb"><div class="klbl">오늘 실현손익 (USD)</div><div class="kval up" style="color:var(--blue)">+$1,248</div><div class="ksub"><span class="badge up">+3.12%</span>전일 대비</div></div>
+      <div class="kcard cr"><div class="klbl">승률</div><div class="kval n">72.7%</div><div class="ksub"><span class="badge up">+5.1%p</span>이번달 평균</div></div>
+      <div class="kcard cp"><div class="klbl">매매 횟수</div><div class="kval n">11</div><div class="ksub" style="color:var(--muted)">익절 8 / 손절 3</div></div>
+    </div>
+    <div class="tabs" id="t-usd"><div class="tab on" onclick="stab(this,'t-usd')">주식</div><div class="tab" onclick="stab(this,'t-usd')">옵션</div><div class="tab" onclick="stab(this,'t-usd')">선물</div></div>
+    <div class="col2">
+      <div class="card"><div class="chdr"><div><div class="ctitle">종목별 진입가 · 청산가</div><div class="csub">진입가 100 기준 정규화</div></div><div class="leg-row"><div class="leg"><div class="ldot" style="background:#60a5fa"></div>진입</div><div class="leg"><div class="ldot" style="background:#4ade80"></div>익절</div><div class="leg"><div class="ldot" style="background:#f87171"></div>손절</div></div></div><div class="h200"><canvas id="us-ee"></canvas></div></div>
+      <div class="card"><div class="chdr"><div><div class="ctitle">종목별 손익 (USD)</div><div class="csub">오늘 체결</div></div></div><div class="h200"><canvas id="us-pnl"></canvas></div></div>
+    </div>
+    <div class="col2">
+      <div class="card np">
+        <div class="chdr p"><div><div class="ctitle">오늘 매매 내역</div><div class="csub">11건 체결</div></div><button class="btn btn-g" style="font-size:11px;padding:5px 10px" onclick="goPage('trades',document.getElementById('ni-trades'))">전체 보기</button></div>
+        <table class="tbl"><thead><tr><th>종목</th><th>구분</th><th>진입가</th><th>청산가</th><th>손익</th></tr></thead><tbody>
+          <tr><td><div class="tk">NVDA</div><div style="font-size:10px;color:var(--muted)">22:35→23:18</div></td><td><span class="tb long">매수</span></td><td class="mn">$874.20</td><td class="mn">$891.50</td><td class="pu">+$519</td></tr>
+          <tr><td><div class="tk">TSLA</div><div style="font-size:10px;color:var(--muted)">23:40→00:12</div></td><td><span class="tb short">매도</span></td><td class="mn">$172.80</td><td class="mn">$169.40</td><td class="pu">+$340</td></tr>
+          <tr><td><div class="tk">SPY</div><div style="font-size:10px;color:var(--muted)">00:30→01:05</div></td><td><span class="tb long">매수</span></td><td class="mn">$521.30</td><td class="mn">$519.60</td><td class="pd">-$170</td></tr>
+          <tr><td><div class="tk">ES1! (선물)</div><div style="font-size:10px;color:var(--muted)">01:20→02:44</div></td><td><span class="tb fut">선물</span></td><td class="mn">$5,248</td><td class="mn">$5,271</td><td class="pu">+$575</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card"><div class="chdr"><div><div class="ctitle">SPY 옵션 Greeks</div><div class="csub">현재 보유 포지션</div></div><span class="tb opt">CALL 525</span></div>
+        <div class="gg">
+          <div class="gr"><div class="gn">DELTA (δ)</div><div class="gv" style="color:var(--green)">+0.58</div><div class="gbw"><div class="gb" style="width:58%;background:var(--green)"></div></div><div class="gd">기초자산 $1↑ → +$0.58</div></div>
+          <div class="gr"><div class="gn">GAMMA (γ)</div><div class="gv" style="color:var(--amber)">0.024</div><div class="gbw"><div class="gb" style="width:24%;background:var(--amber)"></div></div><div class="gd">델타 변화 속도</div></div>
+          <div class="gr"><div class="gn">THETA (θ)</div><div class="gv" style="color:var(--purple)">-0.048</div><div class="gbw"><div class="gb" style="width:48%;background:var(--purple)"></div></div><div class="gd">하루 시간가치 -$0.048</div></div>
+          <div class="gr"><div class="gn">VEGA (ν)</div><div class="gv" style="color:var(--blue)">0.182</div><div class="gbw"><div class="gb" style="width:36%;background:var(--blue)"></div></div><div class="gd">IV 1%↑ → +$0.182</div></div>
+          <div class="gr" style="grid-column:span 2"><div class="gn">IV · VIX</div><div class="gv" style="color:var(--text)">22.7% · <span style="color:var(--blue)">18.4</span></div><div class="gbw"><div class="gb" style="width:45%;background:var(--blue)"></div></div><div class="gd">역사적 변동성 대비 보통 · 옵션 매수 중립</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-trades" class="page">
+  <div class="phdr">
+    <div><div class="ptitle">매매 내역 <span class="pill pill-kr" id="tp">KR</span></div><div class="psub" id="ts">한국 시장 전체 체결 내역</div></div>
+    <div class="acts">
+      <select style="background:var(--bg3);color:var(--muted);border:1px solid var(--border2);border-radius:8px;padding:6px 12px;font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer"><option>2025년 3월</option><option>2025년 2월</option><option>2025년 1월</option></select>
+      <button class="btn btn-g">📤 내보내기</button>
+    </div>
+  </div>
+  <div class="kgrid k4">
+    <div class="kcard"><div class="klbl">이달 총 손익</div><div class="kval up">+6,284,500</div><div class="ksub"><span class="badge up">+18.4%</span></div></div>
+    <div class="kcard cr"><div class="klbl">이달 승률</div><div class="kval n">65.2%</div><div class="ksub" style="color:var(--muted)">87건 중 57승</div></div>
+    <div class="kcard ca"><div class="klbl">손익비</div><div class="kval n">1 : <span style="color:var(--green)">2.1</span></div><div class="ksub"><span class="badge up">+0.3</span>전월 대비</div></div>
+    <div class="kcard cp"><div class="klbl">최대 연속 손절</div><div class="kval dn">3</div><div class="ksub" style="color:var(--muted)">3월 14일</div></div>
+  </div>
+  <div class="card np">
+    <div class="chdr p">
+      <div><div class="ctitle">전체 체결 내역</div><div class="csub">87건 · 최신순</div></div>
+      <div class="acts">
+        <select style="background:var(--bg3);color:var(--muted);border:1px solid var(--border2);border-radius:6px;padding:5px 10px;font-size:11px;font-family:'Noto Sans KR',sans-serif"><option>전체</option><option>주식</option><option>선물</option><option>옵션</option></select>
+        <select style="background:var(--bg3);color:var(--muted);border:1px solid var(--border2);border-radius:6px;padding:5px 10px;font-size:11px;font-family:'Noto Sans KR',sans-serif"><option>전체</option><option>익절</option><option>손절</option></select>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>날짜/시간</th><th>종목</th><th>구분</th><th>수량</th><th>진입가</th><th>청산가</th><th>등락률</th><th>손익</th><th>메모</th></tr></thead>
+      <tbody>
+        <tr><td class="mn" style="color:var(--muted)">03.23 09:15</td><td><div class="tk">삼성전자</div></td><td><span class="tb long">매수</span></td><td class="mn">400주</td><td class="mn">72,400</td><td class="mn">73,100</td><td class="pu">+0.97%</td><td class="pu">+280,000</td><td style="font-size:11px;color:var(--muted)">갭상승 추종</td></tr>
+        <tr><td class="mn" style="color:var(--muted)">03.23 11:40</td><td><div class="tk">SK하이닉스</div></td><td><span class="tb long">매수</span></td><td class="mn">100주</td><td class="mn">182,000</td><td class="mn">180,500</td><td class="pd">-0.82%</td><td class="pd">-150,000</td><td style="font-size:11px;color:var(--muted)">섹터 약세 손절</td></tr>
+        <tr><td class="mn" style="color:var(--muted)">03.23 13:05</td><td><div class="tk">NAVER</div></td><td><span class="tb long">매수</span></td><td class="mn">150주</td><td class="mn">188,500</td><td class="mn">190,000</td><td class="pu">+0.80%</td><td class="pu">+225,000</td><td style="font-size:11px;color:var(--muted)">실적 기대감</td></tr>
+        <tr><td class="mn" style="color:var(--muted)">03.23 14:10</td><td><div class="tk">카카오</div></td><td><span class="tb short">매도</span></td><td class="mn">250주</td><td class="mn">39,200</td><td class="mn">38,700</td><td class="pu">+1.28%</td><td class="pu">+125,000</td><td style="font-size:11px;color:var(--muted)">차익 실현</td></tr>
+        <tr><td class="mn" style="color:var(--muted)">03.22 10:02</td><td><div class="tk">KOSPI200 F</div></td><td><span class="tb fut">선물</span></td><td class="mn">2계약</td><td class="mn">367.50</td><td class="mn">368.90</td><td class="pu">+0.38%</td><td class="pu">+350,000</td><td style="font-size:11px;color:var(--muted)">트렌드 추종</td></tr>
+        <tr><td class="mn" style="color:var(--muted)">03.22 14:20</td><td><div class="tk">KOSPI200 P380</div></td><td><span class="tb opt">옵션</span></td><td class="mn">5계약</td><td class="mn">2.85</td><td class="mn">2.48</td><td class="pu">+13.0%</td><td class="pu">+137,300</td><td style="font-size:11px;color:var(--muted)">방향성 매수</td></tr>
+        <tr><td class="mn" style="color:var(--muted)">03.21 09:30</td><td><div class="tk">현대차</div></td><td><span class="tb long">매수</span></td><td class="mn">80주</td><td class="mn">241,000</td><td class="mn">245,500</td><td class="pu">+1.87%</td><td class="pu">+360,000</td><td style="font-size:11px;color:var(--muted)">전기차 모멘텀</td></tr>
+        <tr><td class="mn" style="color:var(--muted)">03.21 14:00</td><td><div class="tk">LG에너지솔루션</div></td><td><span class="tb long">매수</span></td><td class="mn">20주</td><td class="mn">412,000</td><td class="mn">408,000</td><td class="pd">-0.97%</td><td class="pd">-80,000</td><td style="font-size:11px;color:var(--muted)">지지선 이탈</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="page-aijournal" class="page">
+  <div class="phdr">
+    <div><div class="ptitle">AI 일지 <span class="pill pill-ai">Claude</span></div><div class="psub">매매 기록 자동 분석 · 패턴 감지</div></div>
+    <div class="acts"><button class="btn btn-g">📅 날짜 선택</button><button class="btn btn-green" onclick="genJournal('kr',event)">✦ 오늘 일지 작성</button></div>
+  </div>
+  <div class="col2e" style="margin-bottom:14px">
+    <div class="card"><div style="margin-bottom:12px"><div class="ctitle">30일 누적 손익</div><div style="font-family:var(--mono);font-size:12px;color:var(--green);margin-top:2px">+6,284,500원</div></div><div class="h240"><canvas id="j-pnl"></canvas></div></div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="kcard" style="flex:1"><div class="klbl">이달 일지 작성 수</div><div class="kval n">18<span style="font-size:14px;font-weight:400"> 건</span></div><div class="ksub" style="color:var(--muted)">영업일 19일 중</div></div>
+      <div class="kcard cp" style="flex:1"><div class="klbl">평균 인사이트 점수</div><div class="kval n">84<span style="font-size:14px;font-weight:400">/100</span></div><div class="ksub"><span class="badge up">+6점</span>전월 대비</div></div>
+      <div class="kcard ca" style="flex:1"><div class="klbl">반복 실수 패턴</div><div class="kval dn">3<span style="font-size:14px;font-weight:400;color:var(--muted)"> 가지</span></div><div class="ksub" style="color:var(--muted);font-size:10px">조기 익절 · 역추세 진입 · 뉴스 과잉 반응</div></div>
+    </div>
+  </div>
+  <div class="ai-card">
+    <div class="ai-top"><div><div class="ctitle">🇰🇷 2025.03.23 (월) · 한국 시장 일지</div><div class="csub">장 마감 후 자동 생성</div></div><div class="ai-badge">✦ Claude AI</div></div>
+    <div class="ai-body">
+      <div class="ai-date">생성 시각 15:32 KST</div>
+      <div class="ai-text" id="kr-ai-text">오늘은 총 <strong>13건</strong>을 체결해 <strong>+842,300원</strong>을 달성했습니다. 삼성전자 갭상승 추종이 핵심 수익원이었고, SK하이닉스는 섹터 약세로 손절. 손익비 1:1.8 내 관리. KOSPI200 풋옵션은 낮은 IV(18.3%) 환경에서도 방향성으로 수익.</div>
+      <div class="ai-ins" id="kr-ai-ins"><div class="ai-ins-t">✦ AI 인사이트</div>① 삼성전자 1차 청산 후 재진입 기회 놓침 — 부분 보유 전략 검토 권장.<br>② SK하이닉스 진입 시 섹터 ETF 흐름 미확인 → 진입 전 필수 체크.<br>③ 이달 3회 연속 조기 익절 패턴 감지 — 익절 목표가 20%p 상향 시 기대수익 +34% 향상 추정.</div>
+    </div>
+  </div>
+  <div class="ai-card">
+    <div class="ai-top"><div><div class="ctitle">🇺🇸 2025.03.22 (금) · 미국 시장 일지</div><div class="csub">야간장 마감 후 자동 생성</div></div><div class="ai-badge">✦ Claude AI</div></div>
+    <div class="ai-body">
+      <div class="ai-date">생성 시각 05:14 KST</div>
+      <div class="ai-text" id="us-ai-text">미국 시장에서 <strong>11건</strong> 체결, <strong>+$1,248</strong> 달성. NVDA 모멘텀 롱과 ES1! 선물 아시아 반등 추종이 핵심. SPY 단기 약세로 손절 처리. 승률 72.7% 이달 최고.</div>
+      <div class="ai-ins" id="us-ai-ins"><div class="ai-ins-t">✦ AI 인사이트</div>SPY 콜옵션 만기 D-3, Theta -0.048 부담 가속화. 주말 전 청산 또는 롤오버 결정 필요. VIX 18.4 수준에서 변동성 확대 시 Vega 0.182 수혜 가능.</div>
+    </div>
+  </div>
+</div>
+
+<div id="page-analysis" class="page">
+  <div class="phdr">
+    <div><div class="ptitle">종목 분석 <span class="pill pill-ana">분석</span></div><div class="psub">자주 매매한 종목의 통계 · 패턴 분석</div></div>
+    <div class="acts"><button class="btn btn-g">기간 설정</button></div>
+  </div>
+  <div class="col3g">
+    <div class="card"><div class="chdr"><div><div class="ctitle">삼성전자 (005930)</div><div class="csub" style="color:var(--green)">승률 76% · 이달 12회</div></div><span class="tb long">주식</span></div><div class="h200"><canvas id="s-sec"></canvas></div><div style="margin-top:12px;display:flex;justify-content:space-between;font-size:11px"><div><div style="color:var(--muted)">평균 수익</div><div class="mn" style="color:var(--green)">+168,000원</div></div><div><div style="color:var(--muted)">평균 손실</div><div class="mn" style="color:var(--red)">-82,000원</div></div><div><div style="color:var(--muted)">손익비</div><div class="mn">1:2.05</div></div></div></div>
+    <div class="card"><div class="chdr"><div><div class="ctitle">NVDA</div><div class="csub" style="color:var(--green)">승률 80% · 이달 8회</div></div><span class="tb long">주식</span></div><div class="h200"><canvas id="s-nvda"></canvas></div><div style="margin-top:12px;display:flex;justify-content:space-between;font-size:11px"><div><div style="color:var(--muted)">평균 수익</div><div class="mn" style="color:var(--green)">+$412</div></div><div><div style="color:var(--muted)">평균 손실</div><div class="mn" style="color:var(--red)">-$178</div></div><div><div style="color:var(--muted)">손익비</div><div class="mn">1:2.31</div></div></div></div>
+    <div class="card"><div class="chdr"><div><div class="ctitle">KOSPI200 F</div><div class="csub" style="color:var(--blue)">승률 60% · 이달 15회</div></div><span class="tb fut">선물</span></div><div class="h200"><canvas id="s-fut"></canvas></div><div style="margin-top:12px;display:flex;justify-content:space-between;font-size:11px"><div><div style="color:var(--muted)">평균 수익</div><div class="mn" style="color:var(--green)">+320,000원</div></div><div><div style="color:var(--muted)">평균 손실</div><div class="mn" style="color:var(--red)">-185,000원</div></div><div><div style="color:var(--muted)">손익비</div><div class="mn">1:1.73</div></div></div></div>
+  </div>
+  <div class="col2e">
+    <div class="card"><div class="chdr"><div><div class="ctitle">시간대별 손익 히트맵</div><div class="csub">이달 기준 · 색이 진할수록 수익 집중</div></div></div><div id="hmap" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px"></div></div>
+    <div class="card"><div class="chdr"><div><div class="ctitle">요일별 승률</div><div class="csub">이달 기준</div></div></div><div class="h200"><canvas id="s-wd"></canvas></div></div>
+  </div>
+</div>
+
+<div id="page-risk" class="page">
+  <div class="phdr">
+    <div><div class="ptitle">리스크 관리 <span class="pill pill-risk">위험도 중</span></div><div class="psub">포트폴리오 리스크 현황 · 실시간 모니터링</div></div>
+    <div class="acts"><button class="btn btn-g">알림 설정</button></div>
+  </div>
+  <div class="kgrid k4">
+    <div class="kcard cr"><div class="klbl">일일 최대 손실 한도</div><div class="kval n">500,000<span style="font-size:12px;font-weight:400">원</span></div><div class="ksub"><span class="badge dn">사용 30%</span>150,000원 사용</div></div>
+    <div class="kcard ca"><div class="klbl">오픈 포지션 평가손익</div><div class="kval up">+184,200</div><div class="ksub" style="color:var(--muted)">2개 포지션 보유</div></div>
+    <div class="kcard cp"><div class="klbl">포트폴리오 베타</div><div class="kval n">1.24</div><div class="ksub"><span class="badge dn">고위험</span>시장 대비 1.24배</div></div>
+    <div class="kcard cb"><div class="klbl">총 노출 금액</div><div class="kval n">12.4M</div><div class="ksub" style="color:var(--muted)">자산 대비 62%</div></div>
+  </div>
+  <div class="col2">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="chdr"><div><div class="ctitle">일일 손실 한도 사용률</div><div class="csub">오늘 기준</div></div></div>
+        <div class="rmeter"><div class="rlbl"><span>한국 시장</span><span style="font-family:var(--mono);font-size:11px;color:var(--amber)">30%</span></div><div class="rtrack"><div class="rfill" style="width:30%;background:var(--amber)"></div></div></div>
+        <div class="rmeter"><div class="rlbl"><span>미국 시장</span><span style="font-family:var(--mono);font-size:11px;color:var(--green)">14%</span></div><div class="rtrack"><div class="rfill" style="width:14%;background:var(--green)"></div></div></div>
+        <div class="rmeter"><div class="rlbl"><span>전체 합산</span><span style="font-family:var(--mono);font-size:11px;color:var(--amber)">22%</span></div><div class="rtrack"><div class="rfill" style="width:22%;background:var(--amber)"></div></div></div>
+      </div>
+      <div class="card np">
+        <div class="chdr p"><div><div class="ctitle">현재 보유 포지션</div><div class="csub">오픈 2건</div></div></div>
+        <table class="tbl"><thead><tr><th>종목</th><th>구분</th><th>진입가</th><th>현재가</th><th>평가손익</th><th>손절선</th></tr></thead>
+        <tbody>
+          <tr><td><div class="tk">KOSPI200 PUT380</div></td><td><span class="tb opt">옵션</span></td><td class="mn">2.85</td><td class="mn">3.12</td><td class="pu">+135,000</td><td class="mn" style="color:var(--red)">2.20</td></tr>
+          <tr><td><div class="tk">SPY CALL525</div></td><td><span class="tb opt">옵션</span></td><td class="mn">$4.20</td><td class="mn">$4.68</td><td class="pu">+$240</td><td class="mn" style="color:var(--red)">$3.50</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card"><div class="chdr"><div><div class="ctitle">월별 MDD (최대 낙폭)</div><div class="csub">최근 6개월</div></div></div><div class="h200"><canvas id="r-mdd"></canvas></div></div>
+      <div class="card"><div class="chdr"><div><div class="ctitle">리스크 경고</div><div class="csub">AI 감지</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.15);border-radius:8px"><span style="color:var(--amber);font-size:13px;margin-top:1px">⚠</span><div><div style="font-size:12px;font-weight:500;color:var(--amber)">집중 리스크</div><div style="font-size:11px;color:var(--muted);margin-top:2px">반도체 섹터 집중도 42% — 분산 권장</div></div></div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.15);border-radius:8px"><span style="color:var(--red);font-size:13px;margin-top:1px">⛔</span><div><div style="font-size:12px;font-weight:500;color:var(--red)">옵션 만기 임박</div><div style="font-size:11px;color:var(--muted);margin-top:2px">SPY CALL525 만기 D-3 · Theta 손실 가속화</div></div></div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.15);border-radius:8px"><span style="color:var(--green);font-size:13px;margin-top:1px">✓</span><div><div style="font-size:12px;font-weight:500;color:var(--green)">손절 준수율 양호</div><div style="font-size:11px;color:var(--muted);margin-top:2px">이달 설정 손절선 100% 준수 유지 중</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+<script>
+let curSession = 'kr';
+
+function goPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.getElementById('page-' + id).classList.add('on');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('on'));
+  if (el) el.classList.add('on');
+  if (id === 'trades') {
+    const p = document.getElementById('tp'), s = document.getElementById('ts');
+    if (curSession === 'kr') { p.textContent='KR'; p.className='pill pill-kr'; s.textContent='한국 시장 전체 체결 내역'; }
+    else { p.textContent='US'; p.className='pill pill-us'; s.textContent='미국 시장 전체 체결 내역'; }
+  }
+}
+
+function setSession(id) {
+  curSession = id;
+  document.getElementById('sb-kr').className = 'sess-btn' + (id==='kr'?' on-kr':'');
+  document.getElementById('sb-us').className = 'sess-btn' + (id==='us'?' on-us':'');
+  document.getElementById('dash-kr').className = 'sv' + (id==='kr'?' on':'');
+  document.getElementById('dash-us').className = 'sv' + (id==='us'?' on':'');
+}
+
+function stab(el, gid) {
+  document.getElementById(gid).querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// chart helpers
+const gc='rgba(255,255,255,0.04)', tc={color:'#6b7280',font:{family:'JetBrains Mono',size:10}}, bc={color:'rgba(255,255,255,0.07)'};
+const tt={backgroundColor:'#181c24',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#9ca3af',padding:11,titleFont:{family:'Noto Sans KR',size:12},bodyFont:{family:'JetBrains Mono',size:11}};
+
+function makeEE(id, trades) {
+  const c = document.getElementById(id); if (!c) return;
+  const fl = trades.map(t => { const x=+(t.exit/t.entry*100).toFixed(3); return [Math.min(100,x),Math.max(100,x)]; });
+  new Chart(c, { type:'bar', data:{ labels:trades.map(t=>t.l), datasets:[
+    { data:fl, backgroundColor:trades.map(t=>t.w?'rgba(74,222,128,0.8)':'rgba(248,113,113,0.8)'), borderColor:trades.map(t=>t.w?'#4ade80':'#f87171'), borderWidth:1.5, borderRadius:4, borderSkipped:false, barPercentage:0.45 },
+    { data:trades.map(()=>100), type:'line', borderColor:'rgba(96,165,250,0.7)', borderWidth:1.5, borderDash:[4,4], pointRadius:4, pointBackgroundColor:'#60a5fa', pointBorderColor:'#0a0c10', pointBorderWidth:2, fill:false, tension:0, order:0 }
+  ]}, options:{ responsive:true, maintainAspectRatio:false, interaction:{intersect:false,mode:'index'},
+    plugins:{ legend:{display:false}, tooltip:{...tt, filter:i=>i.datasetIndex===0, callbacks:{ title:items=>trades[items[0].dataIndex].l, label:item=>{ const t=trades[item.dataIndex]; const d=((t.exit/t.entry-1)*100).toFixed(2); return [`  진입가 : ${t.entry.toLocaleString()}`,`  청산가 : ${t.exit.toLocaleString()}`,`  등락률 : ${d>=0?'+':''}${d}%`,`  손  익 : ${t.pnl>=0?'+':''}${t.ps}`]; }, labelColor:item=>{ const c=trades[item.dataIndex].w?'#4ade80':'#f87171'; return {borderColor:c,backgroundColor:c}; } } } },
+    scales:{ x:{grid:{color:gc},ticks:tc,border:bc}, y:{grid:{color:gc},ticks:{...tc,callback:v=>v.toFixed(1)+'%'},border:bc,title:{display:true,text:'진입가 대비(%)',color:'#6b7280',font:{family:'Noto Sans KR',size:10}}} }
+  }, plugins:[{ id:'lbl', afterDatasetsDraw(chart){ const {ctx}=chart; chart.getDatasetMeta(0).data.forEach((bar,i)=>{ const t=trades[i]; ctx.save(); ctx.fillStyle=t.w?'#4ade80':'#f87171'; ctx.font='500 10px JetBrains Mono'; ctx.textAlign='center'; ctx.fillText((t.pnl>=0?'+':'')+t.pl,bar.x,t.w?bar.y-7:bar.y+bar.height+14); ctx.restore(); }); } }] });
+}
+
+function makePnl(id, trades, unit) {
+  const c = document.getElementById(id); if (!c) return;
+  new Chart(c, { type:'bar', data:{ labels:trades.map(t=>t.l), datasets:[{ data:trades.map(t=>t.pnl), backgroundColor:trades.map(t=>t.w?'rgba(74,222,128,0.8)':'rgba(248,113,113,0.8)'), borderColor:trades.map(t=>t.w?'#4ade80':'#f87171'), borderWidth:1.5, borderRadius:4, barPercentage:0.55 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{...tt,callbacks:{label:i=>`  ${i.raw>=0?'+':''}${i.raw.toLocaleString()} ${unit}`}} }, scales:{ x:{grid:{color:gc},ticks:tc,border:bc}, y:{grid:{color:gc},ticks:{...tc,callback:v=>(v>=0?'+':'')+v.toLocaleString()},border:bc} } }
+  });
+}
+
+function makeBar(id, labels, data, colors) {
+  const c = document.getElementById(id); if (!c) return;
+  new Chart(c, { type:'bar', data:{ labels, datasets:[{ data, backgroundColor:colors||data.map(v=>v>=0?'rgba(74,222,128,0.75)':'rgba(248,113,113,0.75)'), borderColor:data.map(v=>v>=0?'#4ade80':'#f87171'), borderWidth:1.5, borderRadius:3, barPercentage:0.55 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{...tt,callbacks:{label:i=>`  ${i.raw>=0?'+':''}${i.raw.toLocaleString()}`}} }, scales:{ x:{grid:{color:gc},ticks:{...tc,maxTicksLimit:7},border:bc}, y:{grid:{color:gc},ticks:{...tc,callback:v=>(v>=0?'+':'')+v.toLocaleString()},border:bc} } }
+  });
+}
+
+// data
+const krT = [
+  {l:'삼성전자',entry:72400, exit:73100, pnl:280000,  ps:'280,000원', pl:'28만',  w:true},
+  {l:'SK하닉',  entry:182000,exit:180500,pnl:-150000, ps:'-150,000원',pl:'-15만', w:false},
+  {l:'NAVER',  entry:188500,exit:190000,pnl:225000,  ps:'225,000원', pl:'22.5만', w:true},
+  {l:'카카오', entry:39200, exit:38700, pnl:125000,  ps:'125,000원', pl:'12.5만', w:true},
+];
+const usT = [
+  {l:'NVDA', entry:874.20,exit:891.50,pnl:519,  ps:'$519',  pl:'$519',  w:true},
+  {l:'TSLA', entry:172.80,exit:169.40,pnl:340,  ps:'$340',  pl:'$340',  w:true},
+  {l:'SPY',  entry:521.30,exit:519.60,pnl:-170, ps:'-$170', pl:'-$170', w:false},
+  {l:'ES1!', entry:5248,  exit:5271,  pnl:575,  ps:'$575',  pl:'$575',  w:true},
+];
+
+makeEE('kr-ee',krT); makePnl('kr-pnl',krT,'원');
+makeEE('us-ee',usT); makePnl('us-pnl',usT,'USD');
+
+// 30일 손익
+(()=>{
+  const c=document.getElementById('j-pnl'); if(!c) return;
+  const labels=Array.from({length:30},(_,i)=>{const d=new Date(2025,1,22+i);return `${d.getMonth()+1}/${d.getDate()}`;});
+  const data=[0,320000,150000,890000,720000,1100000,980000,1400000,1250000,1600000,1420000,1800000,2100000,1950000,2350000,2200000,2600000,2400000,2900000,3200000,3050000,3500000,3300000,3700000,4100000,3900000,4400000,4800000,5600000,6284500];
+  const g=c.getContext('2d').createLinearGradient(0,0,0,240); g.addColorStop(0,'rgba(74,222,128,0.2)'); g.addColorStop(1,'rgba(74,222,128,0)');
+  new Chart(c,{type:'line',data:{labels,datasets:[{data,borderColor:'#4ade80',borderWidth:2,backgroundColor:g,fill:true,tension:0.4,pointRadius:0,pointHoverRadius:4,pointHoverBackgroundColor:'#4ade80',pointHoverBorderColor:'#0a0c10',pointHoverBorderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{display:false},tooltip:{...tt,bodyColor:'#4ade80',callbacks:{label:i=>`  +${i.raw.toLocaleString()}원`}}},
+      scales:{x:{grid:{color:gc},ticks:{...tc,maxTicksLimit:8},border:bc},y:{grid:{color:gc},ticks:{...tc,callback:v=>v>=1000000?(v/1000000).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'K':v},border:bc}}}
+  });
+})();
+
+// 종목 차트
+makeBar('s-sec',['1','2','3','4','5','6','7','8','9','10','11','12'],[280000,-80000,195000,310000,-60000,240000,175000,-90000,220000,185000,260000,-70000]);
+makeBar('s-nvda',['1','2','3','4','5','6','7','8'],[390,520,-180,610,440,-220,380,510]);
+makeBar('s-fut',['1','2','3','4','5','6','7','8','9','10'],[350000,-185000,420000,-210000,380000,290000,-160000,445000,-190000,310000]);
+
+// 요일별 승률
+(()=>{
+  const c=document.getElementById('s-wd'); if(!c) return;
+  new Chart(c,{type:'bar',data:{labels:['월','화','수','목','금'],datasets:[{data:[72,58,68,74,65],backgroundColor:['rgba(74,222,128,0.7)','rgba(96,165,250,0.7)','rgba(74,222,128,0.7)','rgba(74,222,128,0.7)','rgba(251,191,36,0.7)'],borderColor:['#4ade80','#60a5fa','#4ade80','#4ade80','#fbbf24'],borderWidth:1.5,borderRadius:4,barPercentage:0.55}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:i=>`  승률 ${i.raw}%`}}},scales:{x:{grid:{color:gc},ticks:tc,border:bc},y:{grid:{color:gc},ticks:{...tc,callback:v=>v+'%'},border:bc,min:40,max:90}}}
+  });
+})();
+
+// 히트맵
+(()=>{
+  const el=document.getElementById('hmap'); if(!el) return;
+  const h=['9시','10시','11시','13시','14시','15시','야간','새벽'];
+  const v=[420000,280000,150000,310000,220000,180000,580000,240000];
+  const mx=Math.max(...v);
+  h.forEach((lbl,i)=>{
+    const pct=v[i]/mx, div=document.createElement('div');
+    div.style.cssText=`background:rgba(74,222,128,${0.08+pct*0.72});border-radius:8px;padding:12px 6px;text-align:center;`;
+    div.innerHTML=`<div style="font-size:10px;color:#6b7280;margin-bottom:4px">${lbl}</div><div style="font-size:11px;font-family:'JetBrains Mono';color:#4ade80;font-weight:500">+${(v[i]/10000).toFixed(0)}만</div>`;
+    el.appendChild(div);
+  });
+})();
+
+// MDD
+(()=>{
+  const c=document.getElementById('r-mdd'); if(!c) return;
+  new Chart(c,{type:'bar',data:{labels:['10월','11월','12월','1월','2월','3월'],datasets:[{data:[-480000,-620000,-290000,-710000,-380000,-150000],backgroundColor:'rgba(248,113,113,0.65)',borderColor:'#f87171',borderWidth:1.5,borderRadius:4,barPercentage:0.5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:i=>`  MDD ${i.raw.toLocaleString()}원`}}},scales:{x:{grid:{color:gc},ticks:tc,border:bc},y:{grid:{color:gc},ticks:{...tc,callback:v=>v.toLocaleString()},border:bc}}}
+  });
+})();
+
+// ── API 키 관리 (Gemini) ──
+let _apiKey = localStorage.getItem('malt_gemini_key') || '';
+
+function getApiKey() { return _apiKey; }
+function saveApiKey(k) { _apiKey = k; localStorage.setItem('malt_gemini_key', k); }
+
+// ── Gemini API 키 모달 ──
+function showKeyModal(onConfirm) {
+  const existing = document.getElementById('key-modal');
+  if (existing) existing.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'key-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)';
+  modal.innerHTML = `
+    <div style="background:#111318;border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:32px;width:480px;max-width:90vw">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <span style="font-size:20px">🔑</span>
+        <div style="font-size:16px;font-weight:700">Google Gemini API 키 입력</div>
+      </div>
+      <div style="font-size:12px;color:#6b7280;margin-bottom:20px;line-height:1.8">
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#4285f4;text-decoration:none">aistudio.google.com</a>에서 무료로 발급할 수 있습니다.<br>
+        키는 이 브라우저에만 저장되며 외부 서버로 전송되지 않습니다.
+      </div>
+      <input id="key-input" type="password" placeholder="AIzaSy..." value="${getApiKey()}"
+        style="width:100%;background:#181c24;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:11px 14px;color:#e8eaf0;font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;margin-bottom:12px;transition:border-color .2s;box-sizing:border-box">
+      <div style="font-size:11px;color:#6b7280;margin-bottom:16px;padding:10px 12px;background:rgba(66,133,244,0.06);border:1px solid rgba(66,133,244,0.15);border-radius:8px">
+        💡 Gemini 1.5 Flash 모델 사용 · 무료 티어로도 충분히 작동합니다
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button onclick="document.getElementById('key-modal').remove()"
+          style="padding:9px 18px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:#181c24;color:#6b7280;font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif">취소</button>
+        <button id="key-confirm"
+          style="padding:9px 20px;border-radius:8px;border:none;background:#4285f4;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif">저장 후 분석 시작</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  document.getElementById('key-input').focus();
+
+  document.getElementById('key-confirm').onclick = () => {
+    const k = document.getElementById('key-input').value.trim();
+    if (!k.startsWith('AIza')) {
+      const inp = document.getElementById('key-input');
+      inp.style.borderColor = '#f87171';
+      inp.style.boxShadow = '0 0 0 2px rgba(248,113,113,0.2)';
+      return;
+    }
+    saveApiKey(k);
+    modal.remove();
+    onConfirm();
+  };
+
+  document.getElementById('key-input').addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') document.getElementById('key-confirm').click();
+  });
+}
+
+// ── AI 일지 생성 (Gemini API) ──
+async function genJournal(sess, e) {
+  if (!getApiKey()) { showKeyModal(() => genJournal(sess, e)); return; }
+
+  const btn    = e.target;
+  const textEl = document.getElementById(sess + '-ai-text');
+  const insEl  = document.getElementById(sess + '-ai-ins');
+  if (!textEl) return;
+
+  btn.disabled = true;
+  btn.textContent = '⟳ 분석 중...';
+  textEl.style.opacity = '0.3';
+  textEl.style.transition = 'opacity .4s';
+
+  const trades = sess === 'kr' ? krT : usT;
+  const isKr   = sess === 'kr';
+
+  const tradeList = trades.map((t, i) =>
+    `${i+1}. ${t.l}: 진입 ${t.entry.toLocaleString()} → 청산 ${t.exit.toLocaleString()}, 손익 ${t.ps}, ${t.w ? '익절' : '손절'}`
+  ).join('\n');
+
+  const summary = isKr
+    ? `세션: 한국 시장 (KOSPI)\n실현손익: +842,300원\n승률: 68.4% (익절9/손절4)\n손익비: 1:2.1\nKOSPI200 풋옵션 Delta -0.42, Theta -12.4, IV 18.3%`
+    : `세션: 미국 시장 (NYSE/CME)\n실현손익: +$1,248\n승률: 72.7% (익절8/손절3)\n손익비: 1:2.8\nSPY CALL525 Delta +0.58, Theta -$0.048, VIX 18.4`;
+
+  const prompt = `당신은 전문 트레이딩 코치이자 매매일지 작가입니다. 아래 매매 데이터를 분석해주세요.
+
+${summary}
+
+[오늘 체결 내역]
+${tradeList}
+
+반드시 아래 JSON 형식으로만 응답하세요. 마크다운/코드블록 없이 순수 JSON만:
+{
+  "journal": "2~3문장 오늘 매매 흐름 요약. HTML <strong>태그</strong>로 수치 강조. 한국어.",
+  "insight": "리스크·Greeks·손익비 핵심 인사이트 2~3문장. 구체적 수치와 액션 포함. 한국어.",
+  "verdict": "잘한 매매",
+  "score": 75
+}
+verdict는 반드시 셋 중 하나: 잘한 매매 / 아쉬운 매매 / 잘못된 매매`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${getApiKey()}`;
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 1024,
+          responseMimeType: 'application/json'
+        }
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      const msg = err.error?.message || '';
+      if (res.status === 400) { saveApiKey(''); throw new Error('API 키가 유효하지 않습니다. 다시 확인해주세요.'); }
+      if (res.status === 429) throw new Error('요청 한도 초과. 잠시 후 다시 시도하세요.');
+      throw new Error(msg || `Gemini 오류 (${res.status})`);
+    }
+
+    const data  = await res.json();
+    const raw   = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const clean = raw.trim().replace(/^```json\s*|\s*```$/g, '').trim();
+    const fb    = JSON.parse(clean);
+
+    const vColor = { '잘한 매매':'#4ade80', '아쉬운 매매':'#fbbf24', '잘못된 매매':'#f87171' }[fb.verdict] || '#e8eaf0';
+    const score  = Math.min(100, Math.max(0, fb.score));
+    const scColor = score >= 70 ? '#4ade80' : score >= 50 ? '#fbbf24' : '#f87171';
+
+    textEl.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+        <span style="color:${vColor};font-weight:700">[${fb.verdict}]</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="width:80px;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden">
+            <div style="width:${score}%;height:100%;background:${scColor};border-radius:2px"></div>
+          </div>
+          <span style="color:#6b7280;font-size:11px;font-family:'JetBrains Mono',monospace">${score}점</span>
+        </div>
+        <span style="font-size:10px;color:#4285f4;background:rgba(66,133,244,0.1);padding:2px 8px;border-radius:4px;font-weight:600">Gemini</span>
+      </div>
+      ${fb.journal}`;
+
+    if (insEl) {
+      insEl.innerHTML = `<div class="ai-ins-t">✦ Gemini 인사이트</div>${fb.insight}`;
+      insEl.style.borderColor = fb.verdict === '잘못된 매매'
+        ? 'rgba(248,113,113,0.35)'
+        : fb.verdict === '아쉬운 매매'
+          ? 'rgba(251,191,36,0.25)'
+          : 'rgba(66,133,244,0.2)';
+    }
+
+    textEl.style.opacity = '1';
+
+  } catch (err) {
+    textEl.innerHTML = `<span style="color:#f87171">⚠ ${err.message}</span>`;
+    textEl.style.opacity = '1';
+    if (err.message.includes('키')) showKeyModal(() => genJournal(sess, e));
+  }
+
+  btn.disabled = false;
+  btn.textContent = '✦ AI 일지 작성';
+}
+
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║          CSV 파서 & Google Drive 연동 시스템             ║
+// ╚══════════════════════════════════════════════════════════╝
+
+// ── 상태 표시 헬퍼 ──
+function setStatus(msg, color='var(--muted)') {
+  const el = document.getElementById('csv-status');
+  if (el) { el.textContent = msg; el.style.color = color; }
+}
+
+// ── 연결 상태 업데이트 ──
+function setConnStatus(session, loaded, count) {
+  const txt = document.getElementById(`conn-${session}-txt`);
+  const dot = document.getElementById(`dot-${session}`);
+  if (!txt || !dot) return;
+  if (loaded) {
+    txt.textContent = session === 'kr' ? `키움 ${count}건 로드됨` : `나무 ${count}건 로드됨`;
+    dot.style.background = session === 'kr' ? 'var(--green)' : 'var(--blue)';
+    dot.style.boxShadow  = session === 'kr' ? '0 0 5px var(--green)' : '0 0 5px var(--blue)';
+  } else {
+    txt.textContent = session === 'kr' ? '키움증권 대기중' : '나무증권 대기중';
+  }
+}
+
+// ══════════════════════════════════════════════════
+// CSV 로더 (메인 진입점)
+// ══════════════════════════════════════════════════
+function loadCSV(event, session) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  setStatus('⟳ 파일 읽는 중...', 'var(--muted)');
+
+  // 키움은 EUC-KR, 나무(미국)는 UTF-8 시도 후 EUC-KR fallback
+  const enc = session === 'kr' ? 'EUC-KR' : 'UTF-8';
+  readFileWithEncoding(file, enc)
+    .then(text => processCSVText(text, session, file.name))
+    .catch(() => {
+      // UTF-8 실패 시 EUC-KR 재시도
+      return readFileWithEncoding(file, 'EUC-KR')
+        .then(text => processCSVText(text, session, file.name));
+    })
+    .catch(err => setStatus('⚠ ' + err.message, 'var(--red)'));
+}
+
+function readFileWithEncoding(file, encoding) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload  = e => resolve(e.target.result);
+    reader.onerror = () => reject(new Error('파일 읽기 실패'));
+    reader.readAsText(file, encoding);
+  });
+}
+
+// ── CSV 텍스트 처리 ──
+function processCSVText(text, session, filename) {
+  // 파일명으로 증권사 자동 감지
+  const broker = detectBroker(text, filename, session);
+  const trades = broker === 'kiwoom'
+    ? parseKiwoomCSV(text)
+    : parseNamuCSV(text);
+
+  if (trades.length === 0) {
+    setStatus('⚠ 체결 데이터를 찾을 수 없습니다', 'var(--amber)');
+    return;
+  }
+
+  // 전역 데이터 교체
+  if (session === 'kr') { krT.length = 0; krT.push(...trades); }
+  else                  { usT.length = 0; usT.push(...trades); }
+
+  // 저장 & 화면 갱신
+  const now = new Date().toLocaleString('ko-KR');
+  localStorage.setItem(`trades_${session}`,      JSON.stringify(trades));
+  localStorage.setItem(`trades_${session}_date`, now);
+
+  refreshDashboard(session, trades);
+  setConnStatus(session, true, trades.length);
+
+  const syncEl = document.getElementById('sync-time');
+  if (syncEl) syncEl.textContent = `마지막 로드: ${now}`;
+
+  setStatus(`✓ ${trades.length}건 로드 완료 (${broker})`, 'var(--green)');
+  setSession(session);
+
+  // 입력 초기화 (같은 파일 재업로드 가능하게)
+  event && event.target && (event.target.value = '');
+}
+
+// ── 증권사 자동 감지 ──
+function detectBroker(text, filename, session) {
+  if (session === 'kr') {
+    if (filename.includes('키움') || filename.toLowerCase().includes('kiwoom')) return 'kiwoom';
+    if (text.includes('영웅문') || text.includes('체결잔고') || text.includes('매수단가')) return 'kiwoom';
+    return 'kiwoom'; // KR 기본값
+  } else {
+    return 'namu'; // US 기본값
+  }
+}
+
+// ══════════════════════════════════════════════════
+// 키움증권 CSV 파서 (영웅문4 체결잔고 0312 기준)
+// ══════════════════════════════════════════════════
+function parseKiwoomCSV(text) {
+  const trades = [];
+  const lines  = text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+
+  // 헤더 행 탐색 (종목명·체결·손익 중 하나라도 포함)
+  const headerKeywords = ['종목명','종목코드','매매구분','체결','손익','매수단가'];
+  let headerIdx = lines.findIndex(l => headerKeywords.some(k => l.includes(k)));
+  if (headerIdx === -1) headerIdx = 0;
+
+  const headers = splitCSVLine(lines[headerIdx]);
+
+  // 컬럼 인덱스 사전 매핑 (유연하게)
+  const COL = {};
+  const colMap = {
+    name  : ['종목명','종목'],
+    buyPx : ['매수단가','평균매수가','매수가'],
+    sellPx: ['매도단가','평균매도가','매도가','청산가'],
+    pnl   : ['실현손익','손익금액','실현수익'],
+    qty   : ['수량','체결수량','매수수량'],
+    type  : ['매매구분','구분'],
+    date  : ['일자','체결일자','날짜'],
+    time  : ['체결시간','시간'],
+  };
+  Object.entries(colMap).forEach(([key, candidates]) => {
+    const idx = headers.findIndex(h => candidates.includes(h));
+    COL[key] = idx;
+  });
+
+  for (let i = headerIdx + 1; i < lines.length; i++) {
+    const cols = splitCSVLine(lines[i]);
+    if (cols.length < 4) continue;
+
+    const get = key => COL[key] >= 0 ? (cols[COL[key]] || '') : '';
+
+    const name   = get('name');
+    const buyPx  = parseNum(get('buyPx'));
+    const sellPx = parseNum(get('sellPx'));
+    const pnl    = parseNum(get('pnl'));
+    const qty    = parseInt(get('qty').replace(/,/g,'')) || 1;
+    const rawType = get('type');
+    const date   = get('date');
+    const time   = get('time');
+
+    // 유효성 검사
+    if (!name || name.length < 2) continue;
+    if (buyPx === 0 && sellPx === 0) continue;
+
+    const win  = pnl > 0;
+    const type = rawType.includes('선물') ? 'fut'
+               : rawType.includes('옵션') ? 'opt'
+               : rawType.includes('매도') ? 'short'
+               : 'long';
+
+    const absK = Math.abs(pnl);
+    trades.push({
+      l    : name,
+      entry: buyPx  || sellPx,
+      exit : sellPx || buyPx,
+      pnl  : pnl,
+      ps   : `${win?'+':''}${pnl.toLocaleString()}원`,
+      pl   : `${win?'+':''}${(absK>=10000 ? Math.round(absK/10000)+'만' : absK.toLocaleString())}`,
+      w    : win,
+      qty  : qty,
+      date : date,
+      time : time,
+      type : type,
+    });
+  }
+
+  return trades;
+}
+
+// ══════════════════════════════════════════════════
+// 나무증권(미국) CSV 파서
+// ══════════════════════════════════════════════════
+function parseNamuCSV(text) {
+  const trades = [];
+  const lines  = text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+
+  const headerKeywords = ['종목','매수','체결','Symbol','Ticker','Buy','Sell','P&L'];
+  let headerIdx = lines.findIndex(l => headerKeywords.some(k => l.includes(k)));
+  if (headerIdx === -1) headerIdx = 0;
+
+  const headers = splitCSVLine(lines[headerIdx]);
+
+  const COL = {};
+  const colMap = {
+    name  : ['종목명','Symbol','Ticker','종목'],
+    buyPx : ['매수가','Buy Price','진입가','Entry'],
+    sellPx: ['매도가','Sell Price','청산가','Exit'],
+    pnl   : ['손익','P&L','실현손익','Realized'],
+    qty   : ['수량','Qty','Quantity'],
+    date  : ['일자','Date','날짜'],
+    cur   : ['통화','Currency'],
+  };
+  Object.entries(colMap).forEach(([key, candidates]) => {
+    const idx = headers.findIndex(h => candidates.some(c => h.includes(c)));
+    COL[key] = idx;
+  });
+
+  for (let i = headerIdx + 1; i < lines.length; i++) {
+    const cols = splitCSVLine(lines[i]);
+    if (cols.length < 3) continue;
+
+    const get = key => COL[key] >= 0 ? (cols[COL[key]] || '') : '';
+
+    const name   = get('name').replace(/"/g,'');
+    const buyPx  = parseNum(get('buyPx').replace(/[$,]/g,''));
+    const sellPx = parseNum(get('sellPx').replace(/[$,]/g,''));
+    const pnl    = parseNum(get('pnl').replace(/[$,+]/g,''));
+    const qty    = parseInt(get('qty').replace(/,/g,'')) || 1;
+    const date   = get('date');
+    const isUSD  = /^[A-Z]{1,5}[0-9]?$/.test(name) || get('cur') === 'USD';
+
+    if (!name || name.length < 1) continue;
+    if (buyPx === 0 && sellPx === 0 && pnl === 0) continue;
+
+    const win = pnl >= 0;
+    const absP = Math.abs(pnl);
+    trades.push({
+      l    : name,
+      entry: buyPx  || sellPx,
+      exit : sellPx || buyPx,
+      pnl  : pnl,
+      ps   : `${win?'+':''}${isUSD ? '$' : ''}${absP.toLocaleString()}`,
+      pl   : `${win?'+':''}${isUSD ? '$' : ''}${absP.toLocaleString()}`,
+      w    : win,
+      qty  : qty,
+      date : date,
+      type : name.includes('선물') || name.includes('ES') || name.includes('NQ') ? 'fut'
+           : name.includes('C ') || name.includes('P ') ? 'opt'
+           : 'long',
+    });
+  }
+
+  return trades;
+}
+
+// ── CSV 라인 파서 (따옴표 안 쉼표 처리) ──
+function splitCSVLine(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; continue; }
+    if (c === ',' && !inQ) { result.push(cur.trim()); cur = ''; continue; }
+    cur += c;
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+// ── 숫자 파싱 (한/영 혼용) ──
+function parseNum(s) {
+  if (!s) return 0;
+  const n = parseFloat(String(s).replace(/,/g,'').replace(/[원₩]/g,'').trim());
+  return isNaN(n) ? 0 : n;
+}
+
+// ══════════════════════════════════════════════════
+// 대시보드 전체 새로고침
+// ══════════════════════════════════════════════════
+function refreshDashboard(session, trades) {
+  const wins   = trades.filter(t => t.w);
+  const losses = trades.filter(t => !t.w);
+  const total  = trades.reduce((s, t) => s + t.pnl, 0);
+  const avgW   = wins.length   ? wins.reduce((s,t) => s + t.pnl, 0) / wins.length : 0;
+  const avgL   = losses.length ? Math.abs(losses.reduce((s,t) => s + t.pnl, 0) / losses.length) : 1;
+  const ratio  = avgL > 0 ? (avgW / avgL).toFixed(1) : '∞';
+  const wr     = trades.length ? ((wins.length / trades.length) * 100).toFixed(1) + '%' : '0%';
+  const isKR   = session === 'kr';
+
+  // KPI 업데이트
+  const dash = document.getElementById(`dash-${session}`);
+  if (!dash) return;
+
+  const kvals = dash.querySelectorAll('.kval');
+  const ksubs = dash.querySelectorAll('.ksub');
+
+  if (kvals[0]) {
+    kvals[0].textContent = `${total >= 0 ? '+' : ''}${total.toLocaleString()}${isKR ? '' : ' USD'}`;
+    kvals[0].className   = `kval ${total >= 0 ? 'up' : 'dn'}`;
+  }
+  if (kvals[1]) { kvals[1].textContent = wr; kvals[1].className = 'kval n'; }
+  if (kvals[2]) { kvals[2].textContent = trades.length; }
+  if (ksubs[2]) { ksubs[2].textContent = `익절 ${wins.length} / 손절 ${losses.length}`; }
+
+  // 차트 재렌더
+  const eeId  = session + '-ee';
+  const pnlId = session + '-pnl';
+  Chart.getChart(eeId)?.destroy();
+  Chart.getChart(pnlId)?.destroy();
+  makeEE(eeId, trades);
+  makePnl(pnlId, trades, isKR ? '원' : 'USD');
+
+  // 대시보드 미니 테이블 (최신 5건)
+  const tbody = dash.querySelector('tbody');
+  if (tbody) {
+    const typeLabel = { long:'매수', short:'매도', fut:'선물', opt:'옵션' };
+    tbody.innerHTML = trades.slice(0, 5).map(t => `
+      <tr>
+        <td>
+          <div class="tk">${t.l}</div>
+          <div style="font-size:10px;color:var(--muted)">${t.date || ''} ${t.time || ''}</div>
+        </td>
+        <td><span class="tb ${t.type}">${typeLabel[t.type] || '매수'}</span></td>
+        <td class="mn">${t.entry.toLocaleString()}</td>
+        <td class="mn">${t.exit.toLocaleString()}</td>
+        <td class="${t.w ? 'pu' : 'pd'}">${t.ps}</td>
+      </tr>`).join('');
+  }
+}
+
+// ══════════════════════════════════════════════════
+// Google Drive 연동
+// ══════════════════════════════════════════════════
+const GDRIVE_CONFIG = {
+  CLIENT_ID: '',   // ← Google Cloud Console에서 발급 (선택사항)
+  API_KEY: '',     // ← Google Cloud Console에서 발급 (선택사항)
+};
+
+function openGDrivePicker() {
+  // 방법 1: Google Drive 공유 링크로 직접 다운로드 (API 키 불필요)
+  showGDriveModal();
+}
+
+function showGDriveModal() {
+  const ex = document.getElementById('gdrive-modal');
+  if (ex) ex.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'gdrive-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)';
+  modal.innerHTML = `
+    <div style="background:#111318;border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:28px;width:500px;max-width:92vw">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+        <span style="font-size:20px">☁</span>
+        <div>
+          <div style="font-size:15px;font-weight:700">Google Drive에서 가져오기</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">CSV 파일을 Drive에 올리고 공유 링크를 붙여넣으세요</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(66,133,244,0.06);border:1px solid rgba(66,133,244,0.15);border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:11px;color:var(--muted);line-height:1.8">
+        <div style="color:#4285f4;font-weight:600;margin-bottom:5px">📋 사용 방법</div>
+        1. Google Drive에 CSV 파일 업로드<br>
+        2. 파일 우클릭 → <strong style="color:var(--text)">공유 → 링크 복사</strong> (뷰어 권한)<br>
+        3. 아래에 링크 붙여넣기 → 세션 선택 후 불러오기
+      </div>
+
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Google Drive 공유 링크</div>
+        <input id="gdrive-url" type="text" placeholder="https://drive.google.com/file/d/..."
+          style="width:100%;background:#181c24;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px 12px;color:var(--text);font-size:12px;font-family:'JetBrains Mono',monospace;outline:none;box-sizing:border-box">
+      </div>
+
+      <div style="margin-bottom:16px">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">매매 세션</div>
+        <div style="display:flex;gap:8px">
+          <label style="flex:1;display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--border2);border-radius:8px;cursor:pointer;font-size:12px" id="gdrive-kr-lbl">
+            <input type="radio" name="gdrive-sess" value="kr" checked style="accent-color:var(--green)"> 🇰🇷 한국 (키움)
+          </label>
+          <label style="flex:1;display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--border2);border-radius:8px;cursor:pointer;font-size:12px" id="gdrive-us-lbl">
+            <input type="radio" name="gdrive-sess" value="us" style="accent-color:var(--blue)"> 🇺🇸 미국 (나무)
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button onclick="document.getElementById('gdrive-modal').remove()"
+          style="padding:9px 18px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:#181c24;color:var(--muted);font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif">취소</button>
+        <button onclick="fetchGDriveFile()" id="gdrive-confirm"
+          style="padding:9px 20px;border-radius:8px;border:none;background:#4285f4;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif">불러오기</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  document.getElementById('gdrive-url').focus();
+}
+
+// Google Drive 공유 링크 → 다운로드 URL 변환
+function gdriveShareToDownload(shareUrl) {
+  // 형식: https://drive.google.com/file/d/FILE_ID/view?...
+  const m = shareUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (!m) throw new Error('올바른 Google Drive 공유 링크가 아닙니다');
+  const fileId = m[1];
+  // CORS 우회: Google Drive 직접 export URL 사용
+  return `https://drive.google.com/uc?export=download&id=${fileId}`;
+}
+
+async function fetchGDriveFile() {
+  const url  = document.getElementById('gdrive-url').value.trim();
+  const sess = document.querySelector('input[name="gdrive-sess"]:checked').value;
+  const btn  = document.getElementById('gdrive-confirm');
+
+  if (!url) {
+    document.getElementById('gdrive-url').style.borderColor = 'var(--red)';
+    return;
+  }
+
+  btn.textContent = '⟳ 다운로드 중...';
+  btn.disabled = true;
+
+  try {
+    const dlUrl = gdriveShareToDownload(url);
+
+    // CORS 이슈가 있을 경우 CORS 프록시 사용
+    const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(dlUrl)}`;
+
+    const res = await fetch(proxyUrl);
+    if (!res.ok) throw new Error(`다운로드 실패 (${res.status}). 파일 공유 설정을 확인하세요.`);
+
+    const text = await res.text();
+
+    document.getElementById('gdrive-modal').remove();
+    processCSVText(text, sess, url);
+
+  } catch(err) {
+    btn.textContent = '불러오기';
+    btn.disabled = false;
+    document.getElementById('gdrive-url').style.borderColor = 'var(--red)';
+    setStatus('⚠ ' + err.message, 'var(--red)');
+
+    // 에러 인라인 표시
+    const errDiv = document.createElement('div');
+    errDiv.style.cssText = 'font-size:11px;color:var(--red);margin-top:8px;padding:8px;background:rgba(248,113,113,0.08);border-radius:6px';
+    errDiv.textContent = '⚠ ' + err.message;
+    document.getElementById('gdrive-confirm').parentElement.before(errDiv);
+  }
+}
+
+// ══════════════════════════════════════════════════
+// 페이지 로드 시 localStorage 복원
+// ══════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  ['kr', 'us'].forEach(session => {
+    try {
+      const saved     = localStorage.getItem(`trades_${session}`);
+      const savedDate = localStorage.getItem(`trades_${session}_date`);
+      if (!saved) return;
+
+      const trades = JSON.parse(saved);
+      if (!Array.isArray(trades) || trades.length === 0) return;
+
+      if (session === 'kr') { krT.length = 0; krT.push(...trades); }
+      else                  { usT.length = 0; usT.push(...trades); }
+
+      refreshDashboard(session, trades);
+      setConnStatus(session, true, trades.length);
+
+      const syncEl = document.getElementById('sync-time');
+      if (syncEl && savedDate) syncEl.textContent = `마지막 로드: ${savedDate}`;
+
+    } catch(e) {
+      console.warn(`[${session}] localStorage 복원 실패:`, e);
+      localStorage.removeItem(`trades_${session}`);
+    }
+  });
+});
+</script>
+</body>
+</html>
